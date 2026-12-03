@@ -14,6 +14,9 @@ class OfflineRequestHtmlBBCodeTest extends LegacyTestCase
     /** @var array<\erLhcoreClassModelChat> */
     private array $createdChats = [];
 
+    /** @var array<\erLhcoreClassModelChatFile> */
+    private array $createdFiles = [];
+
     /** @var bool */
     private bool $hadOfflineConfigCache = false;
 
@@ -37,6 +40,7 @@ class OfflineRequestHtmlBBCodeTest extends LegacyTestCase
         }
 
         $this->createdChats = [];
+        $this->createdFiles = [];
 
         $cacheKey = 'lhc_erLhcoreClassModelChatConfigoffline_settings';
         $this->hadOfflineConfigCache = array_key_exists($cacheKey, $GLOBALS);
@@ -63,6 +67,13 @@ class OfflineRequestHtmlBBCodeTest extends LegacyTestCase
             }
         }
         $this->createdChats = [];
+
+        foreach ($this->createdFiles as $file) {
+            if (!empty($file->id)) {
+                $file->removeThis();
+            }
+        }
+        $this->createdFiles = [];
 
         $cacheKey = 'lhc_erLhcoreClassModelChatConfigoffline_settings';
         if ($this->hadOfflineConfigCache) {
@@ -273,5 +284,262 @@ class OfflineRequestHtmlBBCodeTest extends LegacyTestCase
         $this->assertFalse(strpos($doubleWrappedVisitor, '<img') !== false, 'make_clickable strips double-wrapped [html][html] payload for visitor messages');
         $this->assertFalse(stripos($doubleWrappedVisitor, '[html]') !== false, 'make_clickable leaves no [html] tag for double-wrapped payload');
         $this->assertSame('', trim($doubleWrappedVisitor), 'make_clickable returns empty string for double-wrapped [html][html] payload');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. BBCode security audit regression tests
+    // -----------------------------------------------------------------------
+
+    /**
+     * Audit #1: $plainHash placeholder injection into HTML attributes / onclick handlers.
+     */
+    public function test_plain_hash_placeholder_injection_is_blocked()
+    {
+        $payloads = [
+            "[button_action=[plain]');alert(1);//[/plain]]Click[/button_action]",
+            "[button_action=`');alert(1);//`]Click[/button_action]",
+            '[button_action=[code]x[/code] attr]Click[/button_action]',
+        ];
+
+        foreach ($payloads as $payload) {
+            $rendered = \erLhcoreClassBBCode::make_clickable(htmlspecialchars($payload), ['sender' => 0]);
+            $this->assertStringNotContainsString("');alert(1)", $rendered, 'placeholder injection must not break out of onclick: ' . $payload);
+            $this->assertStringNotContainsString('<code>', $rendered, 'code tag must not be injected into onclick: ' . $payload);
+            $this->assertStringNotContainsString("\x02LHCPH", $rendered, 'raw placeholder token must not leak: ' . $payload);
+        }
+
+        $urlWithCode = \erLhcoreClassBBCode::make_clickable(htmlspecialchars('https://example.com/[code]x[/code]'), ['sender' => 0]);
+        $this->assertStringNotContainsString('href="https://example.com/<code>', $urlWithCode, 'code placeholder must not be restored inside href attribute');
+        $this->assertStringNotContainsString("\x02LHCPH", $urlWithCode, 'raw placeholder token must not leak in URL');
+
+        // Legitimate regressions: [plain] and [code] inside [url] link text still render
+        $urlWithPlain = \erLhcoreClassBBCode::make_clickable(htmlspecialchars('[url=https://example.com][plain]Click[/plain][/url]'), ['sender' => 0]);
+        $this->assertStringContainsString('href="https://example.com"', $urlWithPlain, 'valid [url][plain] preserves href');
+        $this->assertStringContainsString('>Click</a>', $urlWithPlain, 'valid [url][plain] restores inner text');
+
+        $urlWithCodeText = \erLhcoreClassBBCode::make_clickable(htmlspecialchars('[url=https://example.com][code]x[/code][/url]'), ['sender' => 0]);
+        $this->assertStringContainsString('href="https://example.com"', $urlWithCodeText, 'valid [url][code] preserves href');
+        $this->assertStringContainsString('<code>x</code>', $urlWithCodeText, 'valid [url][code] restores inner code block');
+    }
+
+    /**
+     * Audit #2: Cross-tag attribute splicing via [file=...] and [survey=...].
+     */
+    public function test_cross_tag_attribute_splicing_via_file_and_survey_is_blocked()
+    {
+        $payloads = [
+            "[button_action=x[file=0]a[/button_action]]');alert(1);//[button_action=y]b[/button_action]",
+            "[button_action=x[survey=0]a[/button_action]]');alert(1);//[button_action=y]b[/button_action]",
+        ];
+
+        foreach ($payloads as $payload) {
+            $rendered = \erLhcoreClassBBCode::make_clickable(htmlspecialchars($payload), ['sender' => 0]);
+            $this->assertSame(2, substr_count($rendered, '</button>'), 'both buttons remain closed for: ' . $payload);
+            $this->assertDoesNotMatchRegularExpression('/onclick="[^"]*alert\(1\)/i', $rendered, 'alert(1) must not be spliced into onclick: ' . $payload);
+
+            $plainRendered = \erLhcoreClassBBCodePlain::make_clickable(htmlspecialchars($payload), ['sender' => 0]);
+            $this->assertDoesNotMatchRegularExpression('/onclick="[^"]*alert\(1\)/i', $plainRendered, 'plain BBCode must not splice into onclick: ' . $payload);
+        }
+    }
+
+    /**
+     * Audit #3: lhchat/htmlbbcodeenabled bypass via [html] tag reassembly.
+     */
+    public function test_html_bbcode_reassembly_bypass_is_blocked()
+    {
+        $reassemblyPayloads = [
+            '[ht[loc]x[/loc]ml]<b>injected</b>[/ht[loc]x[/loc]ml]',
+            '[ht[img][/img]ml]<b>injected</b>[/ht[img][/img]ml]',
+        ];
+
+        foreach ($reassemblyPayloads as $payload) {
+            $rendered = \erLhcoreClassBBCode::make_clickable(htmlspecialchars($payload), ['sender' => 1]);
+            $this->assertStringNotContainsString('<b>injected</b>', $rendered, 'erLhcoreClassBBCode must not reassemble [html] for: ' . $payload);
+
+            $plainRendered = \erLhcoreClassBBCodePlain::make_clickable(htmlspecialchars($payload), ['sender' => 1]);
+            $this->assertStringNotContainsString('<b>injected</b>', $plainRendered, 'erLhcoreClassBBCodePlain must not reassemble [html] for: ' . $payload);
+        }
+
+        $submessages = \erLhcoreClassBBCode::makeSubmessages(
+            '[ht[translation][img]https://example.com/a.png[/img][/translation]ml]<b>injected</b>[/ht[translation][img]https://example.com/a.png[/img][/translation]ml]',
+            ['sender' => 1]
+        );
+        $joined = '';
+        foreach ($submessages as $sub) {
+            $joined .= isset($sub['body']) ? $sub['body'] : '';
+        }
+        $this->assertStringNotContainsString('<b>injected</b>', $joined, 'makeSubmessages must not reassemble [html] via [translation]');
+    }
+
+    /**
+     * Audit #4 & #9: Removed [paypal] and [youtube] tags do not render forms/iframes or throw TypeError.
+     */
+    public function test_paypal_and_youtube_removed_tags_do_not_render_or_throw()
+    {
+        $paypalPayloads = [
+            '[paypal]"a/attr=val><tag>"@example.com[/paypal]',
+            '[paypal]test@example.com[/paypal]',
+        ];
+
+        foreach ($paypalPayloads as $payload) {
+            $rendered = \erLhcoreClassBBCode::make_clickable(htmlspecialchars($payload), ['sender' => 1]);
+            $this->assertStringNotContainsString('<form', $rendered, 'erLhcoreClassBBCode must not render paypal form');
+            $this->assertStringNotContainsString('name="business"', $rendered, 'erLhcoreClassBBCode must not render paypal business input');
+
+            $plainRendered = \erLhcoreClassBBCodePlain::make_clickable($payload, ['sender' => 1]);
+            $this->assertStringNotContainsString('<form', $plainRendered, 'erLhcoreClassBBCodePlain must not render paypal form');
+            $this->assertStringNotContainsString('name="business"', $plainRendered, 'erLhcoreClassBBCodePlain must not render paypal business input');
+        }
+
+        $youtubePayloads = [
+            '[youtube]https://youtube.com/watch?v[]=1[/youtube]',
+            '[youtube]https://evil-youtube.com/watch?v=dQw4w9WgXcQ[/youtube]',
+        ];
+
+        foreach ($youtubePayloads as $payload) {
+            $rendered = \erLhcoreClassBBCode::make_clickable(htmlspecialchars($payload), ['sender' => 1]);
+            $this->assertStringNotContainsString('<iframe', $rendered, 'erLhcoreClassBBCode must not render youtube iframe');
+
+            $plainRendered = \erLhcoreClassBBCodePlain::make_clickable(htmlspecialchars($payload), ['sender' => 1]);
+            $this->assertStringNotContainsString('<iframe', $plainRendered, 'erLhcoreClassBBCodePlain must not render youtube iframe');
+        }
+    }
+
+    /**
+     * Audit #5: <script> stripping when render_js is false or unset (both classes).
+     */
+    public function test_script_stripping_when_render_js_is_false()
+    {
+        $payloads = [
+            '[html]<script>alert(1)</script >[/html]',
+            '[html]<scr<script></script>ipt>alert(1)</script>[/html]',
+            '[html]<script src="//evil.example/x.js">[/html]',
+        ];
+
+        foreach ($payloads as $payload) {
+            $rendered = \erLhcoreClassBBCode::make_clickable(htmlspecialchars($payload), ['sender' => 1, 'render_js' => false]);
+            $this->assertStringNotContainsStringIgnoringCase('<script', $rendered, 'erLhcoreClassBBCode strips <script> for: ' . $payload);
+            $this->assertStringNotContainsString('alert(1)', $rendered, 'erLhcoreClassBBCode strips script body for: ' . $payload);
+
+            $plainRendered = \erLhcoreClassBBCodePlain::make_clickable(htmlspecialchars($payload), ['sender' => 1, 'render_js' => false]);
+            $this->assertStringNotContainsStringIgnoringCase('<script', $plainRendered, 'erLhcoreClassBBCodePlain strips <script> for: ' . $payload);
+            $this->assertStringNotContainsString('alert(1)', $plainRendered, 'erLhcoreClassBBCodePlain strips script body for: ' . $payload);
+        }
+    }
+
+    /**
+     * Audit #6: URL whitelist bypass in obfuscateLinks().
+     */
+    public function test_obfuscate_links_whitelist_bypass_is_blocked()
+    {
+        $whitelist = ['allowed.com'];
+        $placeholder = '[URL]';
+
+        // Bypass attempts must be obfuscated
+        $this->assertSame($placeholder, \erLhcoreClassBBCode::obfuscateLinks('https://allowed.com@other.example/path', $whitelist, $placeholder), 'userinfo @ bypass is obfuscated');
+        $this->assertSame($placeholder, \erLhcoreClassBBCode::obfuscateLinks('https://allowed.com\\@other.example/path', $whitelist, $placeholder), 'backslash authority bypass is obfuscated');
+        $this->assertSame($placeholder, \erLhcoreClassBBCode::obfuscateLinks('https://2130706433/allowed.com', $whitelist, $placeholder), 'numeric host with allowed domain in path is obfuscated');
+
+        // Legitimate whitelisted URLs remain untouched
+        $this->assertSame('https://allowed.com/page', \erLhcoreClassBBCode::obfuscateLinks('https://allowed.com/page', $whitelist, $placeholder), 'exact whitelisted host is allowed');
+        $this->assertSame('https://www.allowed.com/page', \erLhcoreClassBBCode::obfuscateLinks('https://www.allowed.com/page', $whitelist, $placeholder), 'www subdomain of whitelisted host is allowed');
+        $this->assertSame('https://sub.allowed.com/page', \erLhcoreClassBBCode::obfuscateLinks('https://sub.allowed.com/page', $whitelist, $placeholder), 'subdomain of whitelisted host is allowed');
+    }
+
+    /**
+     * Audit #7: Markdown link conversion must not leak unescaped quotes after htmlspecialchars().
+     */
+    public function test_markdown_link_conversion_does_not_leak_unescaped_quotes()
+    {
+        $malformed = \erLhcoreClassBBCode::make_clickable(htmlspecialchars('[](https://example.com/]x[/url])'), ['sender' => 0]);
+        $this->assertStringNotContainsString('[url="', $malformed, 'malformed markdown link must not rewrite into raw [url="...');
+
+        $valid = \erLhcoreClassBBCode::make_clickable(htmlspecialchars('[Example](https://example.com/page)'), ['sender' => 0]);
+        $this->assertStringContainsString('href="https://example.com/page"', $valid, 'valid markdown link renders href');
+        $this->assertStringContainsString('>Example</a>', $valid, 'valid markdown link renders link text');
+    }
+
+    /**
+     * Audit #8: Strict security_hash comparison (hash_equals) & escaped file metadata.
+     */
+    public function test_file_security_hash_strict_comparison_and_escaped_metadata()
+    {
+        $file = new \erLhcoreClassModelChatFile();
+        $file->name = 'audit_test_file';
+        $file->upload_name = 'report.pdf';
+        $file->size = 123;
+        $file->type = 'application/pdf';
+        $file->file_path = 'var/storage/';
+        $file->extension = 'pdf"<b>';
+        $file->chat_id = 0;
+        $file->user_id = 0;
+        $file->date = time();
+        $file->saveThis();
+        $this->createdFiles[] = $file;
+
+        $id = (int)$file->id;
+        $validHash = $file->security_hash;
+
+        // Wrong hash must be rejected in both classes
+        $wrongHash = \erLhcoreClassBBCode::make_clickable(htmlspecialchars("[file={$id}_0e999999999999999999999999999999]"), ['sender' => 0]);
+        $this->assertStringNotContainsString('downloadfile', $wrongHash, 'erLhcoreClassBBCode rejects mismatched security_hash');
+
+        $wrongHashPlain = \erLhcoreClassBBCodePlain::make_clickable(htmlspecialchars("[file={$id}_0e999999999999999999999999999999]"), ['sender' => 0]);
+        $this->assertStringNotContainsString('downloadfile', $wrongHashPlain, 'erLhcoreClassBBCodePlain rejects mismatched security_hash');
+
+        // Missing hash must be rejected
+        $missingHash = \erLhcoreClassBBCode::make_clickable(htmlspecialchars("[file={$id}]"), ['sender' => 0]);
+        $this->assertStringNotContainsString('downloadfile', $missingHash, 'missing security_hash is rejected');
+
+        // Exact matching hash renders download link with escaped extension
+        $validFile = \erLhcoreClassBBCode::make_clickable(htmlspecialchars("[file={$id}_{$validHash}]"), ['sender' => 0]);
+        $this->assertStringContainsString('downloadfile/' . $id . '/' . $validHash, $validFile, 'exact security_hash renders download link');
+        $this->assertStringNotContainsString('"<b>', $validFile, 'file extension is HTML-escaped');
+
+        // Audio file type attribute is HTML-escaped
+        $audioFile = new \erLhcoreClassModelChatFile();
+        $audioFile->name = 'audit_test_audio';
+        $audioFile->upload_name = 'clip.mp3';
+        $audioFile->size = 123;
+        $audioFile->type = 'audio/mpeg" onmouseover="alert(1)';
+        $audioFile->file_path = 'var/storage/';
+        $audioFile->extension = 'mp3';
+        $audioFile->chat_id = 0;
+        $audioFile->user_id = 0;
+        $audioFile->date = time();
+        $audioFile->saveThis();
+        $this->createdFiles[] = $audioFile;
+
+        $audioRendered = \erLhcoreClassBBCode::make_clickable(htmlspecialchars("[file={$audioFile->id}_{$audioFile->security_hash}]"), ['sender' => 0]);
+        $this->assertStringContainsString('<audio', $audioRendered, 'audio file renders audio element');
+        $this->assertStringNotContainsString('" onmouseover="', $audioRendered, 'file type attribute is HTML-escaped');
+    }
+
+    /**
+     * Audit #10: Defense-in-depth hardening (esc_url, _make_link_trigger, {msg_id}, _make_url_clickable_cb).
+     */
+    public function test_defense_in_depth_hardening()
+    {
+        $this->assertSame('', \erLhcoreClassBBCode::esc_url('%0d'), 'erLhcoreClassBBCode::esc_url handles %0d without warning');
+        $this->assertSame('', \erLhcoreClassBBCodePlain::esc_url('%0d'), 'erLhcoreClassBBCodePlain::esc_url handles %0d without warning');
+
+        $triggerHtml = \erLhcoreClassBBCode::_make_link_trigger(['[link_trigger=12abc]Go[/link_trigger]', '12abc', 'Go']);
+        $this->assertStringContainsString('data-payload="12"', $triggerHtml, '_make_link_trigger casts payload to int');
+        $this->assertStringContainsString('updateTriggerClicked("12",', $triggerHtml, '_make_link_trigger uses int payload in onclick');
+
+        $badMsgIdRendered = \erLhcoreClassBBCode::make_clickable(
+            htmlspecialchars('[link_trigger=5]Go[/link_trigger]'),
+            ['sender' => 1, 'msg_id' => '99"><script>']
+        );
+        $this->assertStringNotContainsString('<script>', $badMsgIdRendered, 'non-numeric {msg_id} does not allow HTML injection');
+
+        $goodMsgIdRendered = \erLhcoreClassBBCode::make_clickable(
+            htmlspecialchars('[link_trigger=5]Go[/link_trigger]'),
+            ['sender' => 1, 'msg_id' => '99']
+        );
+        $this->assertStringContainsString('data-id="99"', $goodMsgIdRendered, 'numeric {msg_id} is substituted as int');
+
+        $multiLt = \erLhcoreClassBBCode::make_clickable(htmlspecialchars('https://example.com<a><b>'), ['sender' => 0]);
+        $this->assertStringContainsString('&lt;a&gt;&lt;b&gt;', $multiLt, '_make_url_clickable_cb preserves multiple &lt; separators');
     }
 }
