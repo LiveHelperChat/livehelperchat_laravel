@@ -107,6 +107,10 @@ PHP's built-in server and run the specs. The HTML report is uploaded as the
 
 - `tests/login.spec.ts` — the `/site_admin/user/login` form renders, signs in
   with valid credentials, and rejects invalid ones.
+- `tests/csrf-endpoints.spec.ts` — verifies CSRF token markup on admin forms,
+  modal templates, and `user/loginas` links (`lhinst.protectCSFR()`), as well
+  as HTTP 403/400/302 rejection for missing/invalid CSRF tokens and acceptance
+  of valid tokens across protected admin endpoints.
 - `tests/need-help-widget.spec.ts` — `/site_admin/chat/demo/(department)/1`
   must render the proactive **Need help?** bubble (`#lhc_needhelp_widget_v2`).
   Runs in the `chromium-anonymous` project: it uses the `E2E_SECRET` bypass,
