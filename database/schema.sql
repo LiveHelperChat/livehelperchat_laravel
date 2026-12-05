@@ -46,7 +46,9 @@ CREATE TABLE `lhc_mailconv_conversation` (
   `mail_variables` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
   `has_attachment` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `pending_sync` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `pending_import` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `follow_up_id` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `follow_up_chat_id` bigint(20) unsigned NOT NULL DEFAULT 0,
   `undelivered` tinyint(1) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `lang` (`lang`),
@@ -127,6 +129,9 @@ CREATE TABLE `lhc_mailconv_file` (
 DROP TABLE IF EXISTS `lhc_mailconv_mailbox`;
 CREATE TABLE `lhc_mailconv_mailbox` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `mail` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,
   `username` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,
   `password` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -429,6 +434,9 @@ CREATE TABLE `lhc_mailconv_remarks` (
 DROP TABLE IF EXISTS `lhc_mailconv_response_template`;
 CREATE TABLE `lhc_mailconv_response_template` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,
   `template` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `dep_id` int(11) NOT NULL DEFAULT 0,
@@ -491,6 +499,9 @@ CREATE TABLE `lhc_mailconv_pending_import` (
 DROP TABLE IF EXISTS `lh_abstract_auto_responder`;
 CREATE TABLE `lh_abstract_auto_responder` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `siteaccess` varchar(3) NOT NULL,
   `wait_message` text NOT NULL,
   `wait_timeout` int(11) NOT NULL,
@@ -537,9 +548,6 @@ CREATE TABLE `lh_abstract_auto_responder` (
   `timeout_reply_message_5` text NOT NULL,
   `languages` text NOT NULL,
   `ignore_pa_chat` int(11) NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `siteaccess_position` (`siteaccess`,`position`),
   KEY `disabled` (`disabled`)
@@ -569,46 +577,14 @@ CREATE TABLE `lh_abstract_auto_responder_dep` (
   KEY `dep_id` (`dep_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
-DROP TABLE IF EXISTS `lh_abstract_browse_offer_invitation`;
-CREATE TABLE `lh_abstract_browse_offer_invitation` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `siteaccess` varchar(10) NOT NULL,
-  `time_on_site` int(11) NOT NULL,
-  `content` longtext NOT NULL,
-  `callback_content` longtext NOT NULL,
-  `lhc_iframe_content` tinyint(4) NOT NULL,
-  `custom_iframe_url` varchar(250) NOT NULL,
-  `name` varchar(250) NOT NULL,
-  `identifier` varchar(50) NOT NULL,
-  `executed_times` int(11) NOT NULL,
-  `url` varchar(250) NOT NULL,
-  `active` int(11) NOT NULL,
-  `has_url` int(11) NOT NULL,
-  `is_wildcard` int(11) NOT NULL,
-  `referrer` varchar(250) NOT NULL,
-  `priority` varchar(250) NOT NULL,
-  `hash` varchar(40) NOT NULL,
-  `width` int(11) NOT NULL,
-  `height` int(11) NOT NULL,
-  `unit` varchar(10) NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
-  KEY `active` (`active`),
-  KEY `identifier` (`identifier`)
-) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
 DROP TABLE IF EXISTS `lh_abstract_chat_alert_icon`;
 CREATE TABLE `lh_abstract_chat_alert_icon` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `name` varchar(50) NOT NULL,
-  `identifier` varchar(50) NOT NULL,
   `created_at` int(11) NOT NULL DEFAULT 0,
   `updated_at` int(11) NOT NULL DEFAULT 0,
   `muser_id` int(11) NOT NULL DEFAULT 0,
+  `name` varchar(50) NOT NULL,
+  `identifier` varchar(50) NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -616,6 +592,9 @@ CREATE TABLE `lh_abstract_chat_alert_icon` (
 DROP TABLE IF EXISTS `lh_abstract_chat_column`;
 CREATE TABLE `lh_abstract_chat_column` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `column_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `variable` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `position` int(11) NOT NULL,
@@ -634,9 +613,6 @@ CREATE TABLE `lh_abstract_chat_column` (
   `mail_list_enabled` tinyint(1) NOT NULL DEFAULT 0,
   `mail_enabled` tinyint(1) NOT NULL DEFAULT 0,
   `chat_window_enabled` tinyint(1) NOT NULL DEFAULT 0,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `enabled` (`enabled`),
   KEY `online_enabled` (`online_enabled`),
@@ -648,6 +624,9 @@ CREATE TABLE `lh_abstract_chat_column` (
 DROP TABLE IF EXISTS `lh_abstract_chat_priority`;
 CREATE TABLE `lh_abstract_chat_priority` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `value` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `role_destination` varchar(50) NOT NULL,
   `present_role_is` varchar(50) NOT NULL,
@@ -656,9 +635,6 @@ CREATE TABLE `lh_abstract_chat_priority` (
   `sort_priority` int(11) NOT NULL DEFAULT 0,
   `priority` int(11) NOT NULL,
   `skip_bot` tinyint(1) unsigned NOT NULL DEFAULT '0',
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `dep_id` (`dep_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -667,6 +643,9 @@ CREATE TABLE `lh_abstract_chat_priority` (
 DROP TABLE IF EXISTS `lh_abstract_chat_variable`;
 CREATE TABLE `lh_abstract_chat_variable` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `content_field` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `var_name` varchar(255) NOT NULL,
   `case_insensitive` tinyint(1) unsigned NOT NULL DEFAULT '0',
@@ -679,9 +658,6 @@ CREATE TABLE `lh_abstract_chat_variable` (
   `persistent` tinyint(1) NOT NULL,
   `js_variable` varchar(255) NOT NULL,
   `dep_id` int(11) NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `dep_id` (`dep_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -690,13 +666,13 @@ CREATE TABLE `lh_abstract_chat_variable` (
 DROP TABLE IF EXISTS `lh_abstract_content_chunk`;
 CREATE TABLE `lh_abstract_content_chunk` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(250) NOT NULL,
   `in_active` tinyint(1) NOT NULL DEFAULT 0,
   `identifier` varchar(50) NOT NULL,
   `content` longtext NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `identifier` (`identifier`, `in_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -714,6 +690,9 @@ CREATE TABLE `lh_abstract_content_chunk_dep` (
 DROP TABLE IF EXISTS `lh_abstract_email_template`;
 CREATE TABLE `lh_abstract_email_template` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(250) NOT NULL,
   `from_name` varchar(150) NOT NULL,
   `from_name_ac` tinyint(4) NOT NULL,
@@ -730,9 +709,6 @@ CREATE TABLE `lh_abstract_email_template` (
   `reply_to` varchar(150) NOT NULL,
   `reply_to_ac` tinyint(4) NOT NULL,
   `recipient` varchar(150) NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -754,6 +730,9 @@ INSERT INTO `lh_abstract_email_template` (`id`, `name`, `from_name`, `from_name_
 DROP TABLE IF EXISTS `lh_abstract_form`;
 CREATE TABLE `lh_abstract_form` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(100) NOT NULL,
   `content` longtext NOT NULL,
   `configuration` longtext NOT NULL,
@@ -766,9 +745,6 @@ CREATE TABLE `lh_abstract_form` (
   `post_content` text NOT NULL,
   `form_type` tinyint(1) NOT NULL DEFAULT 0,
   `agent_evaluation` tinyint(1) NOT NULL DEFAULT 0,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -791,12 +767,16 @@ CREATE TABLE `lh_abstract_form_collected` (
   `attr_int_3` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `form_id_chat_id` (`form_id`,`chat_id`),
+  KEY `evaluated_user_id_ctime` (`evaluated_user_id`,`ctime`,`form_id`,`attr_int_1`),
   KEY `chat_id` (`chat_id`)
 ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `lh_abstract_msg_protection`;
 CREATE TABLE `lh_abstract_msg_protection` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `pattern` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `enabled` int(11) NOT NULL DEFAULT 1,
   `remove` int(11) NOT NULL DEFAULT 0,
@@ -806,9 +786,6 @@ CREATE TABLE `lh_abstract_msg_protection` (
   `has_dep` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `dep_ids` text COLLATE utf8mb4_unicode_ci NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `enabled_type` (`enabled`,`rule_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -830,6 +807,9 @@ CREATE TABLE `lh_abstract_performance` (
 DROP TABLE IF EXISTS `lh_abstract_offline_reason`;
 CREATE TABLE `lh_abstract_offline_reason` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(250) NOT NULL,
   `description` text NOT NULL,
   `icon` varchar(250) NOT NULL,
@@ -837,20 +817,17 @@ CREATE TABLE `lh_abstract_offline_reason` (
   `mode` tinyint(1) NOT NULL DEFAULT 0,
   `disable_auto_assign` tinyint(1) NOT NULL DEFAULT 0,
   `disable_transfer` tinyint(1) NOT NULL DEFAULT 0,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 DROP TABLE IF EXISTS `lh_abstract_proactive_chat_campaign`;
 CREATE TABLE `lh_abstract_proactive_chat_campaign` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
-  `name` varchar(50) NOT NULL,
-  `text` text NOT NULL,
   `created_at` int(11) NOT NULL DEFAULT 0,
   `updated_at` int(11) NOT NULL DEFAULT 0,
   `muser_id` int(11) NOT NULL DEFAULT 0,
+  `name` varchar(50) NOT NULL,
+  `text` text NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -888,13 +865,13 @@ CREATE TABLE `lh_abstract_proactive_chat_campaign_conv` (
 DROP TABLE IF EXISTS `lh_abstract_proactive_chat_event`;
 CREATE TABLE `lh_abstract_proactive_chat_event` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `vid_id` int(11) NOT NULL,
   `ev_id` int(11) NOT NULL,
   `ts` int(11) NOT NULL,
   `val` varchar(50) NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `vid_id_ev_id_val_ts` (`vid_id`,`ev_id`,`val`,`ts`),
   KEY `vid_id_ev_id_ts` (`vid_id`,`ev_id`,`ts`)
@@ -904,6 +881,9 @@ CREATE TABLE `lh_abstract_proactive_chat_event` (
 DROP TABLE IF EXISTS `lh_abstract_proactive_chat_invitation`;
 CREATE TABLE `lh_abstract_proactive_chat_invitation` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `siteaccess` varchar(10) NOT NULL,
   `time_on_site` int(11) NOT NULL,
   `pageviews` int(11) NOT NULL,
@@ -946,9 +926,6 @@ CREATE TABLE `lh_abstract_proactive_chat_invitation` (
   `repetitiveness` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `days_activity` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `url_present` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `time_on_site_pageviews_siteaccess_position` (`time_on_site`,`pageviews`,`siteaccess`,`identifier`,`position`),
   KEY `identifier` (`identifier`),
@@ -997,13 +974,13 @@ CREATE TABLE `lh_abstract_proactive_chat_invitation_one_time` (
 DROP TABLE IF EXISTS `lh_abstract_proactive_chat_variables`;
 CREATE TABLE `lh_abstract_proactive_chat_variables` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(50) NOT NULL,
   `identifier` varchar(50) NOT NULL,
   `store_timeout` int(11) NOT NULL,
   `filter_val` int(11) NOT NULL DEFAULT '0',
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `identifier` (`identifier`)
 ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1012,13 +989,13 @@ CREATE TABLE `lh_abstract_proactive_chat_variables` (
 DROP TABLE IF EXISTS `lh_abstract_product`;
 CREATE TABLE `lh_abstract_product` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(250) NOT NULL,
   `disabled` int(11) NOT NULL,
   `priority` int(11) NOT NULL,
   `departament_id` int(11) NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   KEY `departament_id` (`departament_id`),
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1037,15 +1014,15 @@ CREATE TABLE `lh_abstract_product_departament` (
 DROP TABLE IF EXISTS `lh_abstract_rest_api_key`;
 CREATE TABLE `lh_abstract_rest_api_key` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `api_key` varchar(50) NOT NULL,
   `user_id` int(11) NOT NULL DEFAULT '0',
   `active` int(11) NOT NULL DEFAULT '0',
   `ip_restrictions` varchar(250) NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
-  KEY `api_key` (`api_key`),
+  KEY `api_key_active` (`api_key`, `active`),
   KEY `user_id` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -1053,15 +1030,15 @@ CREATE TABLE `lh_abstract_rest_api_key` (
 DROP TABLE IF EXISTS `lh_abstract_rest_api_key_remote`;
 CREATE TABLE `lh_abstract_rest_api_key_remote` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `api_key` varchar(50) NOT NULL,
   `username` varchar(50) NOT NULL,
   `name` varchar(50) NOT NULL,
   `host` varchar(250) NOT NULL,
   `active` tinyint(1) NOT NULL DEFAULT '0',
   `position` int(11) NOT NULL DEFAULT '0',
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `active` (`active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1125,6 +1102,9 @@ CREATE TABLE `lh_abstract_stats` (
 DROP TABLE IF EXISTS `lh_abstract_subject`;
 CREATE TABLE `lh_abstract_subject` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
   `internal` tinyint(1) NOT NULL DEFAULT 0,
   `internal_type` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -1132,9 +1112,6 @@ CREATE TABLE `lh_abstract_subject` (
   `pinned` tinyint(1) NOT NULL DEFAULT 0,
   `archive` tinyint(1) NOT NULL DEFAULT 0,
   `widgets` int(11) NOT NULL DEFAULT 0,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `archive` (`archive`),
   KEY `internal` (`internal`),
@@ -1166,6 +1143,9 @@ CREATE TABLE `lh_abstract_subject_dep` (
 DROP TABLE IF EXISTS `lh_abstract_survey`;
 CREATE TABLE `lh_abstract_survey` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(250) NOT NULL,
   `feedback_text` text NOT NULL,
   `max_stars_1_title` varchar(250) NOT NULL,
@@ -1240,9 +1220,6 @@ CREATE TABLE `lh_abstract_survey` (
   `question_plain_5_req` int(11) NOT NULL,
   `configuration` longtext NOT NULL,
   `identifier` varchar(50) NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `identifier` (`identifier`)
 ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -1296,6 +1273,9 @@ CREATE TABLE `lh_abstract_survey_item` (
 DROP TABLE IF EXISTS `lh_abstract_widget_theme`;
 CREATE TABLE `lh_abstract_widget_theme` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,
   `name_company` text COLLATE utf8mb4_unicode_ci NOT NULL,
   `onl_bcolor` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -1382,16 +1362,12 @@ CREATE TABLE `lh_abstract_widget_theme` (
   `widget_pright` int(11) NOT NULL,
   `widget_pbottom` int(11) NOT NULL,
   `alias` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `alias` (`alias`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `lh_abstract_widget_theme` (`id`, `name`, `name_company`, `onl_bcolor`, `bor_bcolor`, `text_color`, `online_image`, `online_image_path`, `offline_image`, `offline_image_path`, `logo_image`, `logo_image_path`, `need_help_image`, `header_background`, `need_help_tcolor`, `need_help_bcolor`, `need_help_border`, `need_help_close_bg`, `need_help_hover_bg`, `need_help_close_hover_bg`, `need_help_image_path`, `custom_status_css`, `custom_container_css`, `custom_widget_css`, `need_help_header`, `need_help_text`, `online_text`, `offline_text`, `widget_border_color`, `copyright_image`, `copyright_image_path`, `widget_copyright_url`, `show_copyright`, `explain_text`, `intro_operator_text`, `operator_image`, `operator_image_path`, `minimize_image`, `minimize_image_path`, `restore_image`, `restore_image_path`, `close_image`, `close_image_path`, `popup_image`, `popup_image_path`, `hide_close`, `hide_popup`, `header_height`, `header_padding`, `widget_border_width`, `support_joined`, `support_closed`, `pending_join`, `noonline_operators`, `noonline_operators_offline`, `show_need_help`, `show_need_help_timeout`, `show_voting`, `department_title`, `department_select`, `buble_visitor_background`, `buble_visitor_title_color`, `buble_visitor_text_color`, `buble_operator_background`, `buble_operator_title_color`, `buble_operator_text_color`, `custom_popup_css`, `hide_ts`, `widget_response_width`, `show_need_help_delay`, `show_status_delay`, `modern_look`, `bot_status_text`, `bot_configuration`, `notification_configuration`, `pending_join_queue`, `modified`, `widget_show_leave_form`, `enable_widget_embed_override`, `widget_popheight`, `widget_popwidth`, `widget_survey`, `widget_position`, `widget_pright`, `widget_pbottom`, `alias`, `hide_op_ts`) VALUES
 (1,	'Intro Bot',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	0,	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	'',	1,	0,	0,	0,	1,	'',	'',	'',	'',	'',	1,	24,	1,	'',	'',	'',	'',	'',	'',	'',	'',	'',	0,	0,	0,	0,	1,	'',	'{\"theme_expires\":\"\",\"icons_order\":\"\",\"nh_width\":\"\",\"nh_height\":\"\",\"nh_right\":\"\",\"nh_bottom\":\"\",\"hide_mobile_nh\":0,\"lazy_load\":0,\"custom_html_footer_raw\":0,\"always_present_nh\":0,\"hide_close_nh\":0,\"load_w2\":0,\"drag_enabled\":0,\"animate_nh\":0,\"disable_sound\":0,\"hide_iframe\":0,\"hide_parent\":0,\"kcw\":0,\"custom_html\":\"\",\"inject_html\":\"\",\"header_html\":\"\",\"survey_title\":\"\",\"survey_feedback\":\"\",\"custom_html_widget\":\"\",\"custom_survey_css\":\"\",\"custom_page_css\":\"\",\"custom_html_bot\":\"\",\"custom_html_widget_bot\":\"\",\"custom_html_header\":\"\",\"custom_html_footer\":\"\",\"intro_message\":\"\",\"intro_message_html\":\"\",\"pre_chat_html\":\"\",\"pre_offline_chat_html\":\"\",\"custom_html_header_body\":\"\",\"custom_html_status\":\"\",\"after_chat_status\":\"\",\"custom_start_button\":\"\",\"custom_tos_text\":\"\",\"min_text\":\"\",\"shrink_text\":\"\",\"expand_text\":\"\",\"popup_text\":\"\",\"end_chat_text\":\"\",\"fheight_text_class\":\"\",\"fheight_text_col\":\"\",\"custom_start_button_bot\":\"\",\"bot_id\":\"1\",\"trigger_id\":\"1\",\"custom_start_button_offline\":\"\",\"back_to_chat\":\"\",\"need_help_html\":\"\",\"thank_feedback\":\"\",\"blocked_visitor\":\"\",\"formf_name\":\"\",\"formf_email\":\"\",\"formf_file\":\"\",\"formf_phone\":\"\",\"formf_question\":\"\",\"bot_button_border\":\"\",\"bot_button_background\":\"\",\"bot_button_background_hover\":\"\",\"bot_button_text_color\":\"\",\"bot_button_border_radius\":\"\",\"bot_button_padding\":\"\",\"bot_button_padding_left_right\":\"\",\"bot_button_fs\":\"\",\"wheight\":\"\",\"wwidth\":\"\",\"expandw\":\"\",\"expandh\":\"\",\"operator_avatar\":\"\",\"nh_avatar\":\"\",\"wright\":\"\",\"wbottom\":\"\",\"wtop\":\"\",\"user_msg_height\":\"\",\"wright_inv\":\"\",\"switch_to_human\":\"\",\"placeholder_message\":\"\",\"placeholder_name\":\"\",\"placeholder_file_message\":\"\",\"custom_op_name\":\"\",\"chat_unavailable\":\"\",\"disable_edit_prev\":0,\"confirm_close\":0,\"start_on_close\":0,\"prev_msg\":1,\"custom_html_priority\":0,\"proactive_once_typed\":0,\"hide_job_title\":0,\"close_on_unload\":0,\"dont_prefill_offline\":0,\"hide_bb_code\":0,\"msg_snippet\":0,\"font_size\":0,\"use_system_tz\":0,\"print_btn_msg\":0,\"same_target_link\":0,\"target_same_always\":0,\"survey_button\":0,\"np_border\":0,\"no_voice_messages\":0,\"hide_message_label\":1,\"fa_direct\":0,\"show_operator_profile\":1,\"hide_start_button\":0,\"show_messages_box\":1,\"enable_react_for_vi\":0,\"one_reaction_per_msg\":0,\"reactions_always_visible_under\":0,\"always_visible_reactions\":0,\"custom_tb_reactions\":\"\",\"custom_mw_reactions\":\"\",\"fscreen_embed\":0,\"auto_bot_intro\":0,\"use_bot_profile\":0,\"detect_language\":0,\"bubble_style_profile\":0,\"hide_delivery_status\":0,\"keep_double_tick\":0,\"show_chat_translated\":0,\"hide_status\":0,\"msg_expand\":0,\"hide_visitor_profile\":0,\"header_icon_color\":\"\",\"op_background\":\"\",\"msg_background\":\"\",\"operator_txt_color\":\"\",\"label_txt_color\":\"\",\"input_bg_color\":\"\",\"input_plc_color\":\"\",\"input_brd_color\":\"\",\"input_brd_active\":\"\",\"send_icons_clr\":\"\",\"send_icons_clr_hover\":\"\",\"input_shd_color\":\"\",\"input_txt_color\":\"\",\"send_area_background\":\"\",\"send_area_border_w\":\"\",\"send_area_border_c\":\"\",\"status_border_w\":\"\",\"status_border_c\":\"\",\"offl_bcolor\":\"\",\"offlbor_bcolor\":\"\",\"offltxt_color\":\"\",\"close_in_status\":0,\"job_new_row\":0,\"cnew_msg\":\"\",\"cnew_msgm\":\"\",\"cscroll_btn\":\"\",\"bg_scroll_bottom\":\"\",\"text_scroll_bottom\":\"\",\"embed_closed\":\"\",\"viewport\":\"\",\"msg_time_format_day\":\"\",\"msg_time_format_time\":\"\",\"cnew_msgh\":\"\",\"new_msg_text_color\":\"\",\"bg_new_msg\":\"\",\"buble_reaction_background_vi\":\"\",\"delivered_msg_color\":\"\",\"buble_reaction_color_vi\":\"\",\"buble_reaction_background_op\":\"\",\"buble_reaction_color_op\":\"\"}',	'{\"notification_enabled\":0,\"ntitle\":\"\",\"ndomain\":\"\"}',	'',	1791871182,	0,	0,	520,	500,	0,	'bottom_right',	0,	0,	'',	0);
-
 
 
 DROP TABLE IF EXISTS `lh_admin_theme`;
@@ -1516,6 +1492,9 @@ CREATE TABLE `lh_canned_msg_dep` (
 DROP TABLE IF EXISTS `lh_canned_msg_replace`;
 CREATE TABLE `lh_canned_msg_replace` (
   `id` int(11) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `identifier` varchar(50) NOT NULL,
   `default` text NOT NULL,
   `conditions` longtext NOT NULL,
@@ -1679,18 +1658,6 @@ INSERT INTO `lh_chat` (`id`, `nick`, `status`, `status_sub`, `status_sub_sub`, `
 (4,	'Visitor',	1,	0,	0,	1761562893,	1,	'QtoE2rOD61YuI4BwXg9noJBNNefgE1XRJ1lMg8PR',	'/example.com/testpages/lara.html',	'',	'',	'',	'192.168.1.1',	1,	0,	0,	0,	1761562893,	0,	0,	2,	1761566220,	1,	0,	0,	1761573630,	1,	0,	'',	'',	'',	0,	0,	0,	1761566215,	0,	'Visitor has left the chat!',	0,	0,	'',	0,	1761562907,	0,	34,	0,	14,	1761566184,	0,	'',	'Europe/Vilnius',	'0',	'0',	'',	'',	'',	'',	'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',	'en-US',	'',	0,	0,	5,	0,	0,	0,	0,	0,	0,	0,	0,	0,	1,	0,	0,	0,	0,	0),
 (5,	'Visitor',	1,	0,	0,	1761576417,	1,	'0xavgm5Z67qjEfUjInV1j72eTn0mzIIwANk05bhs',	'//example.com/testpages/lara.html',	'',	'',	'',	'192.168.1.1',	1,	0,	0,	0,	1761576417,	0,	0,	0,	1761576559,	1,	0,	0,	1761576423,	0,	0,	'',	'',	'',	0,	0,	0,	1761576559,	0,	'//example.com',	0,	0,	'',	0,	0,	0,	34,	0,	17,	1761584063,	0,	'',	'Europe/Vilnius',	'0',	'0',	'',	'',	'',	'',	'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',	'en-US',	'',	0,	0,	4,	0,	0,	0,	0,	0,	0,	0,	0,	0,	1,	0,	0,	0,	0,	0);
 
-DROP TABLE IF EXISTS `lh_chatbox`;
-CREATE TABLE `lh_chatbox` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `identifier` varchar(50) NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `chat_id` int(11) NOT NULL,
-  `active` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `identifier` (`identifier`)
-) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
 DROP TABLE IF EXISTS `lh_chat_accept`;
 CREATE TABLE `lh_chat_accept` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -1743,6 +1710,7 @@ CREATE TABLE `lh_chat_blocked_user` (
   PRIMARY KEY (`id`),
   KEY `ip` (`ip`),
   KEY `nick` (`nick`),
+  KEY `nick_btype` (`nick`,`btype`),
   KEY `online_user_id` (`online_user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -2060,6 +2028,9 @@ CREATE TABLE `lh_chat_participant` (
 DROP TABLE IF EXISTS `lh_chat_start_settings`;
 CREATE TABLE `lh_chat_start_settings` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(50) NOT NULL,
   `data` longtext NOT NULL,
   `dep_ids` text NOT NULL,
@@ -2086,30 +2057,12 @@ CREATE TABLE `lh_chat_voice_video` (
   KEY `chat_id` (`chat_id`)
 ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
-DROP TABLE IF EXISTS `lh_cobrowse`;
-CREATE TABLE `lh_cobrowse` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `chat_id` int(11) NOT NULL,
-  `online_user_id` int(11) NOT NULL,
-  `mtime` int(11) NOT NULL,
-  `url` varchar(250) NOT NULL,
-  `initialize` longtext NOT NULL,
-  `modifications` longtext NOT NULL,
-  `finished` tinyint(1) NOT NULL,
-  `w` int NOT NULL,
-  `wh` int NOT NULL,
-  `x` int NOT NULL,
-  `y` int NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `chat_id` (`chat_id`),
-  KEY `online_user_id` (`online_user_id`)
-) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
 DROP TABLE IF EXISTS `lh_departament`;
 CREATE TABLE `lh_departament` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(100) NOT NULL,
   `email` varchar(100) NOT NULL,
   `xmpp_recipients` text NOT NULL,
@@ -2245,6 +2198,9 @@ CREATE TABLE `lh_departament_custom_work_hours` (
 DROP TABLE IF EXISTS `lh_departament_group`;
 CREATE TABLE `lh_departament_group` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `achats_cnt` int(11) NOT NULL DEFAULT 0,
   `inachats_cnt` int(11) NOT NULL DEFAULT 0,
@@ -2326,27 +2282,6 @@ CREATE TABLE `lh_departament_limit_group_member` (
   KEY `dep_limit_group_id` (`dep_limit_group_id`)
 ) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
-DROP TABLE IF EXISTS `lh_faq`;
-CREATE TABLE `lh_faq` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `question` varchar(250) NOT NULL,
-  `answer` text NOT NULL,
-  `url` varchar(250) NOT NULL,
-  `email` varchar(50) NOT NULL,
-  `identifier` varchar(10) NOT NULL,
-  `active` int(11) NOT NULL,
-  `has_url` tinyint(1) NOT NULL,
-  `is_wildcard` tinyint(1) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `active` (`active`),
-  KEY `active_url_2` (`active`,`url`(191)),
-  KEY `has_url` (`has_url`),
-  KEY `identifier` (`identifier`),
-  KEY `is_wildcard` (`is_wildcard`)
-) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
 DROP TABLE IF EXISTS `lh_forgotpasswordhash`;
 CREATE TABLE `lh_forgotpasswordhash` (
   `id` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -2359,6 +2294,9 @@ CREATE TABLE `lh_forgotpasswordhash` (
 DROP TABLE IF EXISTS `lh_generic_bot_bot`;
 CREATE TABLE `lh_generic_bot_bot` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `configuration` longtext NOT NULL,
   `avatar` varchar(150) NOT NULL,
   `filename` varchar(250) NOT NULL,
@@ -2369,15 +2307,11 @@ CREATE TABLE `lh_generic_bot_bot` (
   `attr_str_1` varchar(100) NOT NULL,
   `attr_str_2` varchar(100) NOT NULL,
   `attr_str_3` varchar(100) NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `lh_generic_bot_bot` (`id`, `configuration`, `avatar`, `filename`, `filepath`, `name`, `nick`, `attr_str_1`, `attr_str_2`, `attr_str_3`, `short_name`) VALUES
 (1,	'{\"exc_group_id\":[],\"bot_id\":[],\"profile_hide\":false,\"msg_hide\":false}',	'',	'',	'',	'IntroBot',	'IntroBot',	'',	'',	'',	'');
-
 
 
 DROP TABLE IF EXISTS `lh_generic_bot_chat_event`;
@@ -2503,12 +2437,12 @@ CREATE TABLE `lh_generic_bot_repeat_restrict` (
 DROP TABLE IF EXISTS `lh_generic_bot_rest_api`;
 CREATE TABLE `lh_generic_bot_rest_api` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `name` varchar(50) NOT NULL,
-  `description` varchar(250),
-  `configuration` longtext NOT NULL,
   `created_at` int(11) NOT NULL DEFAULT 0,
   `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0
+  `muser_id` int(11) NOT NULL DEFAULT 0,
+  `name` varchar(50) NOT NULL,
+  `description` varchar(250),
+  `configuration` longtext NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -2525,6 +2459,9 @@ CREATE TABLE `lh_generic_bot_rest_api_cache` (
 DROP TABLE IF EXISTS `lh_generic_bot_trigger`;
 CREATE TABLE `lh_generic_bot_trigger` (
   `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(100) NOT NULL,
   `actions` longtext NOT NULL,
   `group_id` bigint(20) NOT NULL,
@@ -2536,9 +2473,6 @@ CREATE TABLE `lh_generic_bot_trigger` (
   `in_progress` int(11) NOT NULL DEFAULT '0',
   `default_unknown_btn` int(11) NOT NULL DEFAULT '0',
   `default_always` int(11) NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`),
   KEY `bot_id` (`bot_id`),
   KEY `default_unknown` (`default_unknown`),
@@ -2593,6 +2527,9 @@ CREATE TABLE `lh_generic_bot_trigger_template` (
 DROP TABLE IF EXISTS `lh_generic_bot_tr_group`;
 CREATE TABLE `lh_generic_bot_tr_group` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(100) NOT NULL,
   `bot_lang` varchar(10) NOT NULL,
   `use_translation_service` tinyint(1) unsigned NOT NULL DEFAULT '0',
@@ -2600,9 +2537,6 @@ CREATE TABLE `lh_generic_bot_tr_group` (
   `filepath` varchar(250) NOT NULL,
   `configuration` longtext NOT NULL,
   `nick` varchar(100) NOT NULL,
-  `created_at` int(11) NOT NULL DEFAULT 0,
-  `updated_at` int(11) NOT NULL DEFAULT 0,
-  `muser_id` int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -2612,6 +2546,7 @@ CREATE TABLE `lh_generic_bot_tr_item` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `group_id` int(11) NOT NULL,
   `auto_translate` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  `detect_language` tinyint(1) unsigned NOT NULL DEFAULT '0',
   `identifier` varchar(50) NOT NULL,
   `translation` text NOT NULL,
   PRIMARY KEY (`id`),
@@ -2623,6 +2558,9 @@ CREATE TABLE `lh_generic_bot_tr_item` (
 DROP TABLE IF EXISTS `lh_group`;
 CREATE TABLE `lh_group` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(50) NOT NULL,
   `disabled` tinyint(1) NOT NULL,
   `required` tinyint(1) NOT NULL DEFAULT '0',
@@ -2739,6 +2677,9 @@ CREATE TABLE `lh_group_work` (
 DROP TABLE IF EXISTS `lh_incoming_webhook`;
 CREATE TABLE `lh_incoming_webhook` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `identifier` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `disabled` tinyint(1) NOT NULL,
@@ -2828,7 +2769,6 @@ INSERT INTO `lh_msg` (`id`, `msg`, `time`, `chat_id`, `user_id`, `name_support`,
 
 INSERT INTO `lh_chat` (`id`, `nick`, `status`, `time`, `user_id`, `hash`, `referrer`, `ip`, `dep_id`, `user_status`, `support_informed`, `email`, `country_code`, `country_name`, `user_typing`, `operator_typing`, `phone`, `has_unread_messages`, `last_user_msg_time`, `last_msg_id`, `additional_data`, `mail_send`, `lat`, `lon`, `city`, `session_referrer`, `wait_time`, `chat_duration`, `chat_variables`, `priority`, `user_typing_txt`, `chat_initiator`, `online_user_id`, `transfer_timeout_ts`, `transfer_timeout_ac`, `transfer_if_na`, `na_cb_executed`, `fbst`, `nc_cb_executed`, `operator_typing_id`, `remarks`, `status_sub`, `operation`, `screenshot_id`, `operation_admin`, `unread_messages_informed`, `reinform_timeout`, `tslasign`, `user_tz_identifier`, `user_closed_ts`, `chat_locale`, `chat_locale_to`, `unanswered_chat`, `product_id`, `last_op_msg_time`, `has_unread_op_messages`, `unread_op_messages_informed`, `status_sub_sub`, `status_sub_arg`, `uagent`, `device_type`, `sender_user_id`, `auto_responder_id`, `lsync`, `usaccept`, `transfer_uid`, `pnd_time`, `cls_time`, `invitation_id`, `anonymized`, `gbot_id`, `cls_us`, `iwh_id`, `theme_id`, `frt`, `aart`, `mart`) VALUES
 (1647604361,	'gml',	2,	1776322970,	1,	'OFrUwEt88pIlz2se5DiBQzSz2pQp9viFBFbop7mr',	'//qu.lt/testpages/vars.html',	'192.168.1.1',	10,	0,	1,	'',	'',	'',	0,	0,	'',	0,	1776323018,	2925801,	'',	0,	'0',	'0',	'',	'',	7,	33,	'{\"gid\":\"bfged3crtc2375splo7jfjeu15\"}',	0,	'ni',	0,	156449846,	1776322970,	20,	1,	0,	0,	1,	0,	'',	0,	'',	0,	'',	0,	0,	0,	'Europe/Vilnius',	0,	'en-US',	'',	0,	0,	1776323006,	0,	0,	0,	'',	'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36',	0,	0,	0,	1776323010,	0,	0,	1776322970,	1776323018,	0,	0,	0,	1,	0,	0,	8,	8,	8);
-
 
 
 INSERT INTO `lh_chat` (`id`, `nick`, `status`, `time`, `user_id`, `hash`, `referrer`, `ip`, `dep_id`, `user_status`, `support_informed`, `email`, `country_code`, `country_name`, `user_typing`, `operator_typing`, `phone`, `has_unread_messages`, `last_user_msg_time`, `last_msg_id`, `additional_data`, `mail_send`, `lat`, `lon`, `city`, `session_referrer`, `wait_time`, `chat_duration`, `chat_variables`, `priority`, `user_typing_txt`, `chat_initiator`, `online_user_id`, `transfer_timeout_ts`, `transfer_timeout_ac`, `transfer_if_na`, `na_cb_executed`, `fbst`, `nc_cb_executed`, `operator_typing_id`, `remarks`, `status_sub`, `operation`, `screenshot_id`, `operation_admin`, `unread_messages_informed`, `reinform_timeout`, `tslasign`, `user_tz_identifier`, `user_closed_ts`, `chat_locale`, `chat_locale_to`, `unanswered_chat`, `product_id`, `last_op_msg_time`, `has_unread_op_messages`, `unread_op_messages_informed`, `status_sub_sub`, `status_sub_arg`, `uagent`, `device_type`, `sender_user_id`, `auto_responder_id`, `lsync`, `usaccept`, `transfer_uid`, `pnd_time`, `cls_time`, `invitation_id`, `anonymized`, `gbot_id`, `cls_us`, `iwh_id`, `theme_id`, `frt`, `aart`, `mart`) VALUES
@@ -3021,60 +2961,6 @@ CREATE TABLE `lh_notification_subscriber` (
   KEY `online_user_id` (`online_user_id`),
   KEY `subscriber_hash` (`subscriber_hash`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
-DROP TABLE IF EXISTS `lh_question`;
-CREATE TABLE `lh_question` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `question` varchar(250) NOT NULL,
-  `location` varchar(250) NOT NULL,
-  `active` int(11) NOT NULL,
-  `priority` int(11) NOT NULL,
-  `is_voting` int(11) NOT NULL,
-  `question_intro` text NOT NULL,
-  `revote` int(11) NOT NULL DEFAULT '0',
-  PRIMARY KEY (`id`),
-  KEY `priority` (`priority`),
-  KEY `active_priority` (`active`,`priority`)
-) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
-DROP TABLE IF EXISTS `lh_question_answer`;
-CREATE TABLE `lh_question_answer` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `ip` bigint(20) NOT NULL,
-  `question_id` int(11) NOT NULL,
-  `answer` text NOT NULL,
-  `ctime` int(11) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `ip` (`ip`),
-  KEY `question_id` (`question_id`)
-) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
-DROP TABLE IF EXISTS `lh_question_option`;
-CREATE TABLE `lh_question_option` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `question_id` int(11) NOT NULL,
-  `option_name` varchar(250) NOT NULL,
-  `priority` tinyint(4) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `question_id` (`question_id`)
-) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-
-DROP TABLE IF EXISTS `lh_question_option_answer`;
-CREATE TABLE `lh_question_option_answer` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `question_id` int(11) NOT NULL,
-  `option_id` int(11) NOT NULL,
-  `ctime` int(11) NOT NULL,
-  `ip` bigint(20) NOT NULL,
-  PRIMARY KEY (`id`),
-  KEY `question_id` (`question_id`),
-  KEY `ip` (`ip`)
-) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 
 DROP TABLE IF EXISTS `lh_role`;
 CREATE TABLE `lh_role` (
@@ -3551,52 +3437,52 @@ CREATE TABLE `lh_users` (
   `username` varchar(80) NOT NULL,
   `password` varchar(200) NOT NULL,
   `email` varchar(100) NOT NULL,
+  `time_zone` varchar(100) NOT NULL,
   `name` varchar(100) NOT NULL,
   `surname` varchar(100) NOT NULL,
+  `filepath` varchar(200) NOT NULL,
+  `filename` varchar(200) NOT NULL,
+  `job_title` varchar(100) NOT NULL,
+  `departments_ids` text NOT NULL,
+  `chat_nickname` varchar(100) NOT NULL,
+  `xmpp_username` varchar(200) NOT NULL,
+  `session_id` varchar(40) NOT NULL,
+  `avatar` varchar(150) NOT NULL,
+  `operation_admin` text NOT NULL,
+  `skype` varchar(50) NOT NULL,
+  `exclude_autoasign` tinyint(1) NOT NULL,
   `disabled` tinyint(4) NOT NULL,
   `hide_online` tinyint(1) NOT NULL,
   `all_departments` tinyint(1) NOT NULL,
-  `filepath` varchar(200) NOT NULL,
-  `filename` varchar(200) NOT NULL,
-  `skype` varchar(50) NOT NULL,
-  `xmpp_username` varchar(200) NOT NULL,
-  `time_zone` varchar(100) NOT NULL,
-  `job_title` varchar(100) NOT NULL,
   `invisible_mode` tinyint(1) NOT NULL,
+  `inactive_mode` tinyint(1) NOT NULL,
   `rec_per_req` tinyint(1) NOT NULL,
-  `session_id` varchar(40) NOT NULL,
-  `departments_ids` text NOT NULL,
+  `auto_accept` tinyint(1) NOT NULL,
+  `max_active_chats` int(11) NOT NULL,
+  `cache_version` int(11) unsigned NOT NULL DEFAULT '0',
+  `pswd_updated` int(11) NOT NULL,
   `attr_int_1` int(11) NOT NULL,
   `attr_int_2` int(11) NOT NULL,
   `attr_int_3` int(11) NOT NULL,
-  `chat_nickname` varchar(100) NOT NULL,
-  `operation_admin` text NOT NULL,
-  `inactive_mode` tinyint(1) NOT NULL,
-  `auto_accept` tinyint(1) NOT NULL,
-  `max_active_chats` int(11) NOT NULL,
-  `exclude_autoasign` tinyint(1) NOT NULL,
-  `pswd_updated` int(11) NOT NULL,
-  `always_on` tinyint(1) NOT NULL DEFAULT 0,
-  `avatar` varchar(150) NOT NULL,
-  `cache_version` int(11) unsigned NOT NULL DEFAULT 0,
-  `force_logout` tinyint(1) unsigned NOT NULL DEFAULT 0,
-  `llogin` bigint(20) unsigned NOT NULL DEFAULT 0,
-  `exclude_autoasign_mails` tinyint(1) NOT NULL DEFAULT 0,
-  `max_active_mails` int(11) NOT NULL DEFAULT 0,
-  `offline_reason_id` int(11) unsigned NOT NULL DEFAULT 0,
-  `team_lead_user_id` int(11) unsigned NOT NULL DEFAULT 0,
-  `api_key_login_only` tinyint(1) unsigned NOT NULL DEFAULT 0,
-  `disable_autologin` tinyint(1) unsigned NOT NULL DEFAULT 0,
-  `passwordless_login` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `force_logout` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  `offline_reason_id` int(11) unsigned NOT NULL DEFAULT '0',
+  `team_lead_user_id` int(11) unsigned NOT NULL DEFAULT '0',
+  `api_key_login_only` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  `disable_autologin` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  `passwordless_login` tinyint(1) unsigned NOT NULL DEFAULT '0',
+  `llogin` bigint(20) unsigned NOT NULL DEFAULT '0',
+  `always_on` tinyint(1) NOT NULL DEFAULT '0',
+  `exclude_autoasign_mails` tinyint(1) NOT NULL DEFAULT '0',
+  `max_active_mails` int(11) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   KEY `hide_online` (`hide_online`),
-  KEY `email` (`email`),
-  KEY `xmpp_username` (`xmpp_username`(191)),
   KEY `rec_per_req` (`rec_per_req`),
   KEY `disabled` (`disabled`),
+  KEY `email` (`email`),
   KEY `username` (`username`),
-  KEY `team_lead_user_id` (`team_lead_user_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+  KEY `team_lead_user_id` (`team_lead_user_id`),
+  KEY `xmpp_username` (`xmpp_username`(191))
+) ENGINE=InnoDB CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `lh_users` (`id`, `username`, `password`, `email`, `time_zone`, `name`, `surname`, `filepath`, `filename`, `job_title`, `departments_ids`, `chat_nickname`, `xmpp_username`, `session_id`, `avatar`, `operation_admin`, `skype`, `exclude_autoasign`, `disabled`, `hide_online`, `all_departments`, `invisible_mode`, `inactive_mode`, `rec_per_req`, `auto_accept`, `max_active_chats`, `cache_version`, `pswd_updated`, `attr_int_1`, `attr_int_2`, `attr_int_3`, `force_logout`, `llogin`, `always_on`, `exclude_autoasign_mails`, `max_active_mails`, `offline_reason_id`, `team_lead_user_id`) VALUES
 (1,	'admin',	'$2y$10$EXAMPLE.HASH.PLACEHOLDER.CHANGE.IN.PRODUCTION',	'admin@example.com',	'',	'Remi',	'Kimi',	'var/userphoto/2022y/01/01/1/',	'ad5e293b9db6191f696b1c519e93f1af.png',	'',	'0',	'',	'',	'',	'',	'',	'',	0,	0,	0,	1,	0,	0,	0,	0,	0,	3,	1641021220,	0,	0,	0,	0,	1791875107,	1,	0,	0,	0,	0);
@@ -3735,6 +3621,23 @@ INSERT INTO `lh_users_online_session` (`id`, `user_id`, `time`, `duration`, `lac
 (65,	1,	1762342315,	0,	1762342315,	0),
 (66,	1,	1762411933,	406,	1762412339,	0);
 
+DROP TABLE IF EXISTS `lh_users_passkey`;
+CREATE TABLE `lh_users_passkey` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `credential_id` varbinary(1364) NOT NULL,
+  `credential` longtext NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `aaguid` varchar(36) NOT NULL,
+  `counter` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `last_used_at` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `credential_id_full` (`credential_id`),
+  KEY `user_id` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 DROP TABLE IF EXISTS `lh_users_remember`;
 CREATE TABLE `lh_users_remember` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -3872,6 +3775,9 @@ INSERT INTO `lh_users_setting_option` (`identifier`, `class`, `attribute`) VALUE
 DROP TABLE IF EXISTS `lh_webhook`;
 CREATE TABLE `lh_webhook` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
+  `created_at` int(11) NOT NULL DEFAULT 0,
+  `updated_at` int(11) NOT NULL DEFAULT 0,
+  `muser_id` int(11) NOT NULL DEFAULT 0,
   `name` varchar(50) NOT NULL,
   `event` varchar(50) NOT NULL,
   `delay` int(11) NOT NULL DEFAULT '0',
