@@ -413,7 +413,10 @@ PHP;
         $this->assertStringContainsString("chat/loadoperatorjs/(csfr)/'+confLH.csrf_token", $svelteSrc);
 
         $lhJs = file_get_contents(self::$legacyBasePath . '/design/defaulttheme/js/lh.js');
-        $this->assertStringContainsString("$.post(this.wwwDir +'chat/adminchat/'+chat_id+'/(remember)/true'", $lhJs);
+        $this->assertMatchesRegularExpression(
+            "/var requestUrl = this\\.wwwDir \\+ 'chat\\/adminchat\\/' \\+ chat_id \\+ rememberAppend;[^}]*\\$\\.post\\(requestUrl,/",
+            $lhJs
+        );
         $this->assertStringContainsString("$.postJSON(this.wwwDir + 'chat/abstractclick/'", $lhJs);
         $this->assertStringContainsString("$.postJSON(www_dir + 'chat/operatortyping/'", $lhJs);
         $this->assertStringContainsString("$.postJSON(this.wwwDir + 'chat/operatortyping/'", $lhJs);
